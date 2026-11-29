@@ -14,7 +14,7 @@ export default function ReminderRules({ habitId }){
   }
   return (
     <div className="habit-box">
-      <h3>⏰ Reminder Rule</h3>
+      <h3> Reminder Rule</h3>
       <input type="time" value={time} onChange={e=>setTime(e.target.value)} />
       <input value={days} onChange={e=>setDays(e.target.value)} placeholder="Mon,Wed,Fri" />
       <button onClick={save}>Set Reminder</button>

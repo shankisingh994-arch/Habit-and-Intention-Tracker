@@ -20,8 +20,8 @@ export default function Intentions(){
   }
   return (
     <div>
-      <h3>🎯 My Intentions</h3>
-      <input value={text} onChange={e=>setText(e.target.value)} placeholder="Aaj ka intention..." />
+      <h3> My Intentions</h3>
+      <input value={text} onChange={e=>setText(e.target.value)} placeholder="Today's intention..." />
       <button onClick={add}>Add</button>
       <ul>{list.map(i=>(
         <li key={i.id}>{i.intention_text} - {i.is_done ? "✅ Done" : <button onClick={()=>done(i.id)}>Mark Done</button>}</li>
