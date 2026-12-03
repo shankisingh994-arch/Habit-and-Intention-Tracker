@@ -8,7 +8,7 @@ import { Bar, Doughnut } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend } from 'chart.js';
 ChartJS.register(CategoryScale, LinearScale, BarElement, ArcElement, Tooltip, Legend);
 
-const API = "http://localhost:8000";
+const API = process.env.REACT_APP_API_URL || "http://localhost:8000";
 
 function Dashboard() {
   const navigate = useNavigate();
@@ -30,12 +30,12 @@ function Dashboard() {
     return { Authorization: `Bearer ${token}` };
   };
 
-  const fetchDashboard = () => axios.get(`${API}/dashboard`, { headers: getHeaders() }).then(res => setStats(res.data)).catch(() => {});
-  const fetchIntentions = () => axios.get(`${API}/intentions`, { headers: getHeaders() }).then(res => setIntentions(res.data)).catch(() => {});
-  const fetchReminders = () => axios.get(`${API}/reminders`, { headers: getHeaders() }).then(res => setReminders(res.data)).catch(() => {});
-  const fetchWeekly = () => axios.get(`${API}/summary/weekly`, { headers: getHeaders() }).then(res => { if (Array.isArray(res.data) && res.data.length === 7) setWeeklyData(res.data); }).catch(() => {});
-  const fetchProgress = () => axios.get(`${API}/habits/progress`, { headers: getHeaders() }).then(res => setProgress(res.data)).catch(() => {});
-  const fetchDue = () => axios.get(`${API}/reminders/due`, { headers: getHeaders() }).then(res => setDueReminders(res.data)).catch(() => {});
+  const fetchDashboard = () => axios.get(`${API}/dashboard`, { headers: getHeaders() }).then(res => setStats(res.data)).catch(() => { });
+  const fetchIntentions = () => axios.get(`${API}/intentions`, { headers: getHeaders() }).then(res => setIntentions(res.data)).catch(() => { });
+  const fetchReminders = () => axios.get(`${API}/reminders`, { headers: getHeaders() }).then(res => setReminders(res.data)).catch(() => { });
+  const fetchWeekly = () => axios.get(`${API}/summary/weekly`, { headers: getHeaders() }).then(res => { if (Array.isArray(res.data) && res.data.length === 7) setWeeklyData(res.data); }).catch(() => { });
+  const fetchProgress = () => axios.get(`${API}/habits/progress`, { headers: getHeaders() }).then(res => setProgress(res.data)).catch(() => { });
+  const fetchDue = () => axios.get(`${API}/reminders/due`, { headers: getHeaders() }).then(res => setDueReminders(res.data)).catch(() => { });
 
   useEffect(() => {
     const token = localStorage.getItem('token');
@@ -69,7 +69,7 @@ function Dashboard() {
       setNewIntention(''); fetchIntentions();
     } catch (e) { alert('Failed to add intention'); }
   };
-  const markIntentionDone = async (id) => { await axios.put(`${API}/intentions/${id}/done`, {}, { headers: getHeaders() }); fetchIntentions(); };
+  const markIntentionDone = async (id) => { await axios.patch(`${API}/intentions/${id}/done`, {}, { headers: getHeaders() }); fetchIntentions(); };
 
   const addReminder = async () => {
     if (!reminderForm.habit_id) { alert('Please enter a Habit ID'); return; }
@@ -102,7 +102,7 @@ function Dashboard() {
           <div key={p.habit_id} style={{ marginBottom: '18px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between' }}>
               <b>{p.habit_name} - {p.streak} Day Streak</b>
-              <span>{p.completed_days} / {p.total_days} days - <b style={{ color: getProgressColor(p.percent) }}>{p.percent}%</b> {p.is_completed_today ? 'Completed Today' : 'Pending Today'}</span>
+              <span>{p.completed_days} / {p.total_days} {p.unit || 'days'} - <b style={{ color: getProgressColor(p.percent) }}>{p.percent}%</b> {p.frequency === 'weekly' ? (p.is_completed_today ? 'Completed This Week' : 'Pending This Week') : (p.is_completed_today ? 'Completed Today' : 'Pending Today')}</span>
             </div>
             <div style={{ background: '#E0E0E0', height: '12px', borderRadius: '6px', marginTop: '6px', overflow: 'hidden' }}>
               <div style={{ width: `${p.percent}%`, background: getProgressColor(p.percent), height: '12px', borderRadius: '6px', transition: 'width 0.5s ease' }}></div>
